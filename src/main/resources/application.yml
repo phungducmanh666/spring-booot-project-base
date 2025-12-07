@@ -1,0 +1,85 @@
+spring:
+  application:
+    name: ${APP_NAME:services-v2}
+  
+  # SQL Server Configuration
+  datasource:
+    url: jdbc:sqlserver://${DB_HOST:localhost}:${DB_PORT:1433};databaseName=${DB_NAME:datn_db};encrypt=true;trustServerCertificate=true
+    username: ${DB_USERNAME:sa}
+    password: ${DB_PASSWORD:YourPassword123}
+    driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
+  
+  # JPA Configuration
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.SQLServerDialect
+        format_sql: true
+  
+  # Kafka Configuration
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: ${KAFKA_CONSUMER_GROUP_ID:services-v2-group}
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+
+# Eureka Discovery Client Configuration
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_SERVER_URL:http://localhost:8761/eureka/}
+    register-with-eureka: true
+    fetch-registry: true
+  instance:
+    prefer-ip-address: true
+    instance-id: ${spring.application.name}:${random.value}
+
+# Server Configuration
+server:
+  port: ${SERVER_PORT:8080}
+
+# SpringDoc OpenAPI Configuration
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true
+
+# Logging Configuration
+logging:
+  level:
+    root: ${LOG_LEVEL_ROOT:INFO}
+    com.datn: ${LOG_LEVEL_APP:DEBUG}
+    org.springframework.security: DEBUG
+    org.hibernate.SQL: DEBUG
+
+# Authentication Header Configuration
+auth:
+  header:
+    # Header names for authentication
+    user-id: ${AUTH_HEADER_USER_ID:X-User-Id}
+    username: ${AUTH_HEADER_USERNAME:X-User-Name}
+    user-email: ${AUTH_HEADER_USER_EMAIL:X-User-Email}
+    permissions: ${AUTH_HEADER_PERMISSIONS:X-User-Permissions}
+    roles: ${AUTH_HEADER_ROLES:X-User-Roles}
+    authorization: ${AUTH_HEADER_AUTHORIZATION:Authorization}
+    bearer-prefix: ${AUTH_HEADER_BEARER_PREFIX:Bearer }
+    
+    # Strategy toggles
+    header-auth-enabled: ${AUTH_HEADER_HEADER_AUTH_ENABLED:true}
+    token-auth-enabled: ${AUTH_HEADER_TOKEN_AUTH_ENABLED:true}
+
+# JWT Configuration
+app:
+  jwt:
+    secret: ${JWT_SECRET:my-secret-key-change-this-in-production-minimum-256-bits}
+    expiration: ${JWT_EXPIRATION:3600}  # in seconds (default: 1 hour)
